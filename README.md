@@ -1,135 +1,109 @@
-# APi2Daddy
+# API2Daddy
 
-**APi2Daddy** is a Python command-line tool for authorized security reviews. It discovers JavaScript files on a target page and scans their source for recognizable credentials, API keys, tokens, and private-key markers.
+**Light, fast JS secret hunter** — discovers script assets, scans page + JS, scores matches with a probability model, and files accepted secrets into a structured workspace. @dntaskmehow
 
-> [!IMPORTANT]
-> Only scan systems you own or have explicit permission to test. APi2Daddy does not verify whether a detected value is active or exploitable.
+Canonical: [vault1x10111/master/api2daddy](https://github.com/dntaskmehow/vault1x10111/tree/main/master/api2daddy)
 
-## Features
-
-- Discovers `script src` JavaScript assets on a target page
-- Scans both the main page and discovered JavaScript files
-- Detects common key and token formats
-- Supports text or JSON Lines output
-- De-duplicates repeated findings
-- Includes configurable HTTP timeouts and scan limits
-- Uses clear, copy-friendly CLI output
+> Clone reference (upstream name): `https://github.com/dntaskmehow/APi2Daddy` — this tree is maintained in **vault1x10111**.
 
 ## Requirements
 
 - Python 3.9+
-- `pip`
-- Network access to the target
+- `pip install -r requirements.txt`
+- Network access to the **authorized** target
 
 ## Installation
 
 ```bash
-git clone https://github.com/dntaskmehow/APi2Daddy.git
-cd APi2Daddy
+cd master/api2daddy
 python3 -m venv .venv
-source .venv/bin/activate
+source .venv/bin/activate   # Windows: .venv\Scripts\activate
 python3 -m pip install --upgrade pip
-python3 -m pip install requests
-```
-
-On Windows:
-
-```powershell
-python -m venv .venv
-.venv\Scripts\activate
-python -m pip install --upgrade pip
-python -m pip install requests
+python3 -m pip install -r requirements.txt
 ```
 
 ## Quick start
 
 ```bash
-python3 api2daddy.py -u https://example.com
-```
-
-Save findings:
-
-```bash
-python3 api2daddy.py -u https://example.com -o findings.txt
-```
-
-Save machine-readable findings:
-
-```bash
-python3 api2daddy.py -u https://example.com -o findings.jsonl --json
-```
-
-Scan one JavaScript file directly:
-
-```bash
-python3 api2daddy.py -u https://example.com/app.js --js-only
+python3 api2daddy.py -u https://yourtarget.com/
+python3 api2daddy.py -u https://yourtarget.com/ -o findings.txt
+python3 api2daddy.py -u https://yourtarget.com/ -o findings.jsonl --json
+python3 api2daddy.py -u https://api.yourtarget.com/app.js --js-only
+python3 api2daddy.py -u https://yourtarget.com/ --tui -d ./directory
 ```
 
 ## Command reference
 
-```text
-usage: api2daddy.py [-h] -u URL [-o OUTPUT] [--json] [--js-only]
-                    [--timeout SECONDS] [--limit COUNT]
-
-options:
-  -u, --url             Target URL or JavaScript URL
-  -o, --output          Save findings to a file
-  --json                Write JSON Lines instead of pipe-separated text
-  --js-only             Treat -u as a JavaScript URL and skip page discovery
-  --timeout SECONDS     HTTP timeout for each request (default: 10)
-  --limit COUNT         Maximum number of JavaScript files to scan (default: 50)
+```
+-u, --url          Target page or JS URL (https://yourtarget.com/ or https://api.yourtarget.com/)
+-o, --output       Save findings (.txt, .json, .jsonl)
+-d, --directory    Workspace root (default: directory/)
+--json             JSON Lines when used with -o
+--js-only          Scan single JS URL only
+--timeout SECONDS  Per request (default 10)
+--limit COUNT      Max JS files (default 50)
+--tui              Rich live dashboard
+--same-file        Reuse last export paths in workspace (see .last_export.json)
+--no-banner        Skip ASCII banner
 ```
 
-## Output
+## Workspace layout
 
-Text output:
-
-```text
-Google API Key | AIza... | https://example.com/app.js
+```
+directory/
+  secrets/
+    apikeys/
+    tokens/
+    pwds/
+    secrets/
+    interesting/
+  disregarded/          # low-probability strings (still stored for review)
+  exports/
+    findings_*.txt
+    findings_*.jsonl
+    findings_*.json
+  .last_export.json
 ```
 
-JSON Lines output:
+Each accepted match gets its own file (never overwrites). Use `--same-file` to append export bundles to the last export files.
 
-```json
-{"type":"Google API Key","match":"AIza...","source":"https://example.com/app.js"}
-```
+## Scoring (noise reduction)
 
-Detected values are intentionally truncated in console and export output so credentials are not displayed in full.
+Matches run through a **probability scorer** (format prior × entropy × context, minus placeholder penalties). Below threshold → `disregarded/`; above → typed bucket under `secrets/`.
+
+Console and exports use **truncated** values so full credentials are not printed.
 
 ## Detection coverage
 
-| Detector | What it looks for |
-|---|---|
-| Google API Key | `AIza` followed by 35 key characters |
-| Google OAuth | OAuth access-token prefix |
-| AWS Access Key | `AKIA` followed by 16 uppercase characters/digits |
-| Stripe Key | Test or live Stripe key prefix |
-| Slack Token | Slack bot, user, config, or refresh token prefixes |
-| GitHub Token | GitHub token prefixes and payload |
-| Generic Credential | Named API-key, secret, or password assignments |
-| Bearer Token | Authorization bearer values |
-| Firebase URL | Firebase Realtime Database hostnames |
-| Private Key | PEM private-key block headers |
+| Detector | Pattern |
+|----------|---------|
+| Google API Key | `AIza` + 35 chars |
+| Google OAuth | `ya29.` |
+| AWS Access Key | `AKIA` + 16 |
+| AWS Secret | contextual assignment only |
+| Stripe | `sk_` / `pk_` test/live |
+| Slack | `xox*` tokens |
+| GitHub | `ghp_` / `gho_` / etc. |
+| Generic Credential | named key/secret/password assignments |
+| Bearer | `Bearer …` |
+| Firebase URL | `*.firebaseio.com` |
+| Private Key | PEM headers |
+| JWT Shape | three-segment JWT |
 
-## Security and false positives
+## Output examples
 
-This tool performs pattern matching only. It may report:
+**Text:**
 
-- Example or placeholder values
-- Revoked or expired credentials
-- Public publishable keys
-- Build metadata or documentation
-- Repeated strings with innocuous context
-
-Rotate or revoke any real exposed credential through the issuing provider. Avoid publishing raw findings in tickets or public logs.
-
-## Project files
-
-```text
-api2daddy.py  - scanner implementation
-README.md     - project documentation
+```
+Google API Key | AIzaSyC…xYz | https://yourtarget.com/app.js
 ```
 
-## License
+**JSON Lines:**
 
-No license has been added to this repository yet. All rights are reserved until a license is chosen.
+```json
+{"type":"Google API Key","match_truncated":"AIza…","probability":0.97,"accepted":true,"source":"https://yourtarget.com/app.js","category":"apikeys"}
+```
+
+## Responsible use
+
+Authorized testing only. No tool eliminates all false positives; tune threshold in `lib/scorer.py` if needed.
