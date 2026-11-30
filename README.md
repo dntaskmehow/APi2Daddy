@@ -1,6 +1,6 @@
 <div align="center">
   <img src="assets/api2daddy-banner.svg" alt="API2Daddy v2.0.0 — JS Secret Hunter — Authorized Targets Only" width="100%">
-  <h1> API2Daddy 👨‍🍼</h1>
+  <h1> APi2Daddy 👨‍🍼</h1>
   <h3>JavaScript asset discovery and secret-pattern review</h3>
   <p><strong>A Python CLI and Rich terminal dashboard for authorized security reviews.</strong></p>
 
