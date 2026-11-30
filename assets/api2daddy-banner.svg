@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="300" viewBox="0 0 1200 300" role="img" aria-labelledby="title desc">
+  <title id="title">API2Daddy v2.0.0 — JS Secret Hunter</title>
+  <desc id="desc">API2Daddy neon red wordmark with green author attribution, cyan JS Secret Hunter label, and authorized targets only notice.</desc>
+  <defs>
+    <linearGradient id="word" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#ff1744"/>
+      <stop offset=".52" stop-color="#ff1744"/>
+      <stop offset="1" stop-color="#ff315b"/>
+    </linearGradient>
+    <filter id="softglow" x="-20%" y="-30%" width="140%" height="160%">
+      <feGaussianBlur stdDeviation="2.5" result="blur"/>
+      <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+  <rect x="2" y="2" width="1196" height="296" rx="8" fill="#090909" stroke="#ff1744" stroke-width="2"/>
+  <text x="925" y="76" text-anchor="end" font-family="monospace" font-size="27" font-weight="700" fill="#00e676">@dntaskmehow</text>
+  <text x="600" y="190" text-anchor="middle" font-family="monospace" font-size="120" font-weight="800" font-style="italic" letter-spacing="-9" fill="#090909" stroke="url(#word)" stroke-width="3" paint-order="stroke" filter="url(#softglow)">API2Daddy</text>
+  <text x="1028" y="211" font-family="monospace" font-size="27" font-weight="700" fill="#00b0ff">v2.0.0</text>
+  <text x="76" y="252" font-family="monospace" font-size="25" font-weight="700" fill="#00e676">◈ API2DADDY</text>
+  <circle cx="314" cy="242" r="5" fill="#8e0000"/>
+  <text x="340" y="252" font-family="monospace" font-size="25" font-weight="700" fill="#00b0ff">JS Secret Hunter</text>
+  <circle cx="590" cy="242" r="5" fill="#8e0000"/>
+  <text x="616" y="252" font-family="monospace" font-size="25" font-weight="700" fill="#ff1744">[INFO] Authorized Targets Only</text>
+</svg>
